@@ -1,306 +1,386 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms" data-theme="dark">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-  <title>Waktu Solat Malaysia</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
-  <style>
-    :root {
-      --dark-navy:#0a0f1e;--navy:#0d1635;--navy-mid:#111d45;--navy-light:#1a2d6b;
-      --blue-accent:#2563eb;--blue-glow:#3b82f6;--blue-bright:#60a5fa;
-      --grey-200:#e2e8f0;--grey-300:#cbd5e1;--grey-400:#94a3b8;
-      --grey-500:#64748b;--grey-600:#475569;--white:#ffffff;
-      --glass-bg:rgba(255,255,255,0.06);--glass-border:rgba(255,255,255,0.11);
-    }
-    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-    body{
-      font-family:'Inter',sans-serif;
-      background:var(--dark-navy);
-      min-height:100vh;max-width:430px;margin:0 auto;
-      overflow-x:hidden;position:relative;padding-bottom:40px;
-    }
-    body::before{
-      content:'';position:fixed;top:-100px;left:-80px;
-      width:350px;height:350px;
-      background:radial-gradient(circle,rgba(37,99,235,0.22) 0%,transparent 70%);
-      pointer-events:none;z-index:0;
-    }
-    body::after{
-      content:'';position:fixed;bottom:60px;right:-80px;
-      width:280px;height:280px;
-      background:radial-gradient(circle,rgba(96,165,250,0.13) 0%,transparent 70%);
-      pointer-events:none;z-index:0;
-    }
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>Waktu Solat Malaysia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+/* ======= TOKENS ======= */
+:root {
+  --navy-900:#080e1f;
+  --navy-800:#0d1428;
+  --navy-700:#111c38;
+  --navy-600:#162347;
+  --navy-500:#1d3260;
+  --blue-400:#4e90e8;
+  --blue-300:#7eb3f5;
+  --blue-200:#aecff9;
+  --blue-100:#ddeeff;
+  --grey-700:#2a3145;
+  --grey-600:#3c4660;
+  --grey-500:#56637e;
+  --grey-400:#8896b3;
+  --grey-300:#b8c3d9;
+  --grey-200:#dce2ef;
+  --grey-100:#f1f4fb;
+  --white:#ffffff;
+  --gold:#f0c060;
+  --green:#4ade80;
+  --glass:rgba(255,255,255,0.05);
+  --glass-b:rgba(255,255,255,0.09);
+  --glass-h:rgba(255,255,255,0.08);
+  --glow-blue:rgba(78,144,232,0.18);
+  --r-sm:8px;--r-md:14px;--r-lg:20px;--r-xl:26px;
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.25);
+  --shadow-md:0 6px 24px rgba(0,0,0,0.35);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.45);
+  --t:180ms cubic-bezier(0.16,1,0.3,1);
+}
 
-    /* HEADER */
-    .header{
-      position:relative;z-index:10;
-      padding:44px 24px 24px;
-      text-align:center;
-    }
-    .header-badge{
-      display:inline-flex;align-items:center;gap:6px;
-      background:var(--glass-bg);border:1px solid var(--glass-border);
-      border-radius:30px;padding:5px 14px;
-      font-size:0.68rem;color:var(--blue-bright);
-      letter-spacing:1.2px;text-transform:uppercase;font-weight:600;
-      margin-bottom:14px;backdrop-filter:blur(10px);
-    }
-    .header h1{
-      font-size:1.7rem;font-weight:800;color:var(--white);
-      letter-spacing:-0.5px;line-height:1.2;
-    }
-    .header h1 span{
-      background:linear-gradient(135deg,var(--blue-bright),#a78bfa);
-      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-    }
-    .header-sub{font-size:0.75rem;color:var(--grey-400);margin-top:5px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{-webkit-font-smoothing:antialiased;}
 
-    /* DATE PILL */
-    .date-pill{
-      margin:0 18px 16px;
-      background:var(--glass-bg);border:1px solid var(--glass-border);
-      border-radius:16px;padding:13px 18px;
-      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-      position:relative;z-index:10;
-      display:flex;justify-content:space-between;align-items:center;
-    }
-    .date-masihi{font-size:0.85rem;font-weight:600;color:var(--white);}
-    .date-hijri{font-size:0.68rem;color:var(--grey-400);margin-top:2px;}
-    .live-dot{
-      display:inline-flex;align-items:center;gap:5px;
-      font-size:0.65rem;color:#4ade80;font-weight:600;
-    }
-    .live-dot::before{
-      content:'';width:6px;height:6px;background:#4ade80;border-radius:50%;
-      box-shadow:0 0 6px #4ade80;animation:pdot 1.5s ease-in-out infinite;
-    }
-    @keyframes pdot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
-    .current-time{font-size:1.1rem;font-weight:700;color:var(--white);font-variant-numeric:tabular-nums;margin-top:2px;text-align:right;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--navy-900);
+  min-height:100dvh;
+  max-width:430px;
+  margin:0 auto;
+  overflow-x:hidden;
+  padding-bottom:48px;
+  position:relative;
+}
 
-    /* SECTION LABEL */
-    .section{padding:0 18px;margin-bottom:16px;position:relative;z-index:10;}
-    .section-label{
-      font-size:0.67rem;font-weight:700;text-transform:uppercase;
-      letter-spacing:1.5px;color:var(--grey-500);margin-bottom:9px;
-    }
+/* BG GLOW */
+.bg-glow-1{position:fixed;top:-100px;left:-60px;width:320px;height:320px;background:radial-gradient(circle,rgba(37,99,235,0.2) 0%,transparent 70%);pointer-events:none;z-index:0;}
+.bg-glow-2{position:fixed;bottom:100px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(100,160,250,0.12) 0%,transparent 70%);pointer-events:none;z-index:0;}
 
-    /* NEGERI SCROLL */
-    .negeri-scroll{
-      display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;
-      scrollbar-width:none;
-    }
-    .negeri-scroll::-webkit-scrollbar{display:none;}
-    .negeri-chip{
-      flex-shrink:0;background:var(--glass-bg);border:1px solid var(--glass-border);
-      border-radius:30px;padding:7px 14px;cursor:pointer;
-      transition:all .2s;backdrop-filter:blur(10px);
-      font-size:0.75rem;font-weight:600;color:var(--grey-300);white-space:nowrap;
-    }
-    .negeri-chip.active{
-      background:linear-gradient(135deg,var(--blue-accent),#1d4ed8);
-      border-color:var(--blue-glow);color:#fff;
-      box-shadow:0 4px 16px rgba(37,99,235,.4);
-    }
+/* ======= HEADER ======= */
+.header{
+  position:relative;z-index:10;
+  padding:48px 22px 20px;
+  text-align:center;
+}
+.header-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--glass);border:1px solid var(--glass-b);
+  border-radius:99px;padding:5px 14px;
+  font-size:11px;color:var(--blue-300);letter-spacing:1.4px;
+  text-transform:uppercase;font-weight:600;margin-bottom:14px;
+  backdrop-filter:blur(12px);
+}
+.header h1{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(1.9rem,6vw,2.4rem);
+  color:var(--white);letter-spacing:-0.5px;line-height:1.15;
+}
+.header h1 em{
+  font-style:italic;
+  background:linear-gradient(135deg,var(--blue-300) 0%,#a78bfa 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.header-sub{font-size:13px;color:var(--grey-400);margin-top:6px;font-weight:400;}
 
-    /* DAERAH GRID */
-    .daerah-grid{
-      display:grid;grid-template-columns:1fr 1fr;gap:8px;
-    }
-    .daerah-chip{
-      background:var(--glass-bg);border:1px solid var(--glass-border);
-      border-radius:13px;padding:11px 13px;cursor:pointer;
-      transition:all .2s;backdrop-filter:blur(10px);
-    }
-    .daerah-chip.active{
-      background:linear-gradient(135deg,rgba(37,99,235,.35),rgba(29,78,216,.25));
-      border-color:rgba(96,165,250,.45);
-      box-shadow:0 4px 18px rgba(37,99,235,.3);
-    }
-    .daerah-chip .dc-code{
-      font-size:0.7rem;font-weight:700;color:var(--blue-bright);display:block;
-    }
-    .daerah-chip.active .dc-code{color:#93c5fd;}
-    .daerah-chip .dc-name{
-      font-size:0.65rem;color:var(--grey-400);display:block;margin-top:3px;line-height:1.35;
-    }
-    .daerah-chip.active .dc-name{color:var(--grey-300);}
+/* ======= DATE-CLOCK PILL ======= */
+.date-pill{
+  margin:0 18px 18px;
+  background:var(--glass);border:1px solid var(--glass-b);
+  border-radius:var(--r-lg);padding:14px 18px;
+  backdrop-filter:blur(20px);
+  display:flex;justify-content:space-between;align-items:center;
+  position:relative;z-index:10;
+}
+.dp-left .dp-masihi{font-size:14px;font-weight:600;color:var(--white);}
+.dp-left .dp-hijri{font-size:11px;color:var(--grey-400);margin-top:2px;}
+.dp-right{text-align:right;}
+.live-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:10px;color:var(--green);font-weight:600;letter-spacing:.6px;
+}
+.live-badge::before{
+  content:'';width:6px;height:6px;background:var(--green);border-radius:50%;
+  box-shadow:0 0 6px var(--green);animation:pdot 1.5s ease-in-out infinite;
+}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.4);}}
+.dp-clock{font-size:18px;font-weight:700;color:var(--white);font-variant-numeric:tabular-nums;margin-top:3px;letter-spacing:1px;}
 
-    /* COUNTDOWN CARD */
-    .countdown-wrap{padding:0 18px;margin-bottom:16px;position:relative;z-index:10;}
-    .countdown-card{
-      background:linear-gradient(135deg,rgba(37,99,235,.28) 0%,rgba(29,78,216,.18) 100%);
-      border:1px solid rgba(96,165,250,.28);border-radius:22px;
-      padding:22px 20px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-      position:relative;overflow:hidden;
-    }
-    .countdown-card::before{
-      content:'';position:absolute;top:-50px;right:-50px;
-      width:170px;height:170px;
-      background:radial-gradient(circle,rgba(96,165,250,.18) 0%,transparent 70%);
-      pointer-events:none;
-    }
-    .cd-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
-    .cd-label{font-size:0.67rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--blue-bright);font-weight:600;opacity:.85;}
-    .cd-prayer-name{font-size:1.75rem;font-weight:800;color:var(--white);margin-top:4px;letter-spacing:-.5px;}
-    .cd-prayer-time{font-size:0.83rem;color:var(--grey-300);margin-top:2px;}
-    .cd-icon{width:50px;height:50px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;}
-    .cd-divider{height:1px;background:rgba(255,255,255,.09);margin-bottom:16px;}
-    .cd-bottom{display:flex;align-items:flex-end;justify-content:space-between;}
-    .cd-timer{font-size:2.3rem;font-weight:800;color:var(--white);letter-spacing:3px;font-variant-numeric:tabular-nums;line-height:1;}
-    .cd-timer-label{font-size:0.66rem;color:var(--grey-400);margin-top:4px;text-transform:uppercase;letter-spacing:1px;}
-    .cd-progress-wrap{width:100px;}
-    .cd-progress-label{font-size:0.6rem;color:var(--grey-400);text-align:right;margin-bottom:4px;}
-    .cd-progress{height:4px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;}
-    .cd-progress-bar{height:100%;background:linear-gradient(90deg,var(--blue-bright),#a78bfa);border-radius:10px;transition:width 1s linear;}
+/* ======= LOCATION SELECTOR ======= */
+.loc-section{padding:0 18px;margin-bottom:16px;position:relative;z-index:20;}
+.loc-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.6px;color:var(--grey-500);margin-bottom:9px;}
 
-    /* PRAYER LIST */
-    .prayer-section{padding:0 18px;position:relative;z-index:10;}
-    .prayer-glass-card{
-      background:var(--glass-bg);border:1px solid var(--glass-border);
-      border-radius:22px;overflow:hidden;
-      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-    }
-    .pcard-header{
-      padding:14px 18px;border-bottom:1px solid var(--glass-border);
-      display:flex;justify-content:space-between;align-items:center;
-    }
-    .pcard-title{font-size:0.8rem;font-weight:700;color:var(--white);}
-    .pcard-zone{
-      font-size:0.67rem;color:var(--blue-bright);font-weight:600;
-      background:rgba(37,99,235,.15);border:1px solid rgba(37,99,235,.28);
-      padding:3px 10px;border-radius:20px;
-    }
-    .prayer-row{
-      display:flex;align-items:center;padding:13px 18px;
-      border-bottom:1px solid rgba(255,255,255,.04);
-      transition:background .2s;position:relative;
-    }
-    .prayer-row:last-child{border-bottom:none;}
-    .prayer-row.is-active{background:linear-gradient(90deg,rgba(37,99,235,.14),rgba(167,139,250,.07));}
-    .prayer-row.is-active::before{
-      content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;
-      background:linear-gradient(180deg,var(--blue-bright),#a78bfa);border-radius:0 4px 4px 0;
-    }
-    .prayer-row.is-past{opacity:.42;}
-    .p-icon-wrap{
-      width:38px;height:38px;border-radius:12px;display:flex;align-items:center;
-      justify-content:center;font-size:1.05rem;margin-right:13px;flex-shrink:0;
-      background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
-    }
-    .prayer-row.is-active .p-icon-wrap{background:rgba(37,99,235,.18);border-color:rgba(96,165,250,.28);}
-    .p-info{flex:1;}
-    .p-name{font-size:0.87rem;font-weight:600;color:var(--white);}
-    .prayer-row.is-past .p-name{color:var(--grey-500);}
-    .p-sub{font-size:0.6rem;color:var(--grey-500);margin-top:1px;}
-    .prayer-row.is-active .p-sub{color:var(--grey-400);}
-    .p-right{text-align:right;}
-    .p-time{font-size:0.97rem;font-weight:700;color:var(--grey-200);font-variant-numeric:tabular-nums;}
-    .prayer-row.is-active .p-time{color:var(--blue-bright);}
-    .p-badge{
-      display:inline-block;font-size:0.57rem;font-weight:700;
-      padding:2px 7px;border-radius:20px;margin-top:3px;
-      text-transform:uppercase;letter-spacing:.5px;
-    }
-    .badge-active{background:rgba(37,99,235,.22);color:var(--blue-bright);border:1px solid rgba(96,165,250,.28);}
-    .badge-next{background:rgba(250,204,21,.13);color:#fbbf24;border:1px solid rgba(251,191,36,.22);}
+.loc-selector-card{
+  background:var(--glass);border:1px solid var(--glass-b);
+  border-radius:var(--r-lg);overflow:hidden;
+  backdrop-filter:blur(20px);
+}
 
-    /* LOADING */
-    .loading-wrap{padding:48px 20px;text-align:center;}
-    .loader{width:42px;height:42px;border:3px solid rgba(255,255,255,.07);border-top:3px solid var(--blue-bright);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px;}
-    @keyframes spin{to{transform:rotate(360deg);}}
-    .loading-text{font-size:0.78rem;color:var(--grey-500);}
+/* Dropdown rows */
+.dropdown-row{
+  display:flex;align-items:center;
+  padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.06);
+  cursor:pointer;user-select:none;
+  transition:background var(--t);
+  position:relative;
+}
+.dropdown-row:last-child{border-bottom:none;}
+.dropdown-row:active{background:var(--glass-h);}
+.dropdown-row.open{background:rgba(78,144,232,0.08);}
 
-    /* ERROR */
-    .error-wrap{padding:38px 20px;text-align:center;}
-    .error-icon{font-size:2.4rem;margin-bottom:11px;}
-    .error-text{font-size:0.8rem;color:var(--grey-400);line-height:1.65;}
-    .retry-btn{
-      margin-top:14px;background:var(--blue-accent);color:#fff;
-      border:none;padding:10px 26px;border-radius:30px;
-      font-size:0.8rem;font-weight:600;cursor:pointer;
-      font-family:'Inter',sans-serif;
-      box-shadow:0 4px 14px rgba(37,99,235,.4);
-    }
+.dr-icon{
+  width:36px;height:36px;border-radius:var(--r-sm);
+  background:rgba(78,144,232,0.12);border:1px solid rgba(78,144,232,0.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;margin-right:13px;
+}
+.dr-text{flex:1;}
+.dr-label{font-size:11px;color:var(--grey-400);font-weight:500;letter-spacing:.3px;}
+.dr-value{font-size:14px;font-weight:600;color:var(--white);margin-top:2px;}
+.dr-value.placeholder{color:var(--grey-500);font-weight:400;font-size:13px;}
+.dr-chevron{
+  font-size:13px;color:var(--grey-500);
+  transition:transform var(--t);flex-shrink:0;margin-left:8px;
+}
+.dropdown-row.open .dr-chevron{transform:rotate(180deg);color:var(--blue-300);}
 
-    /* LOCATION SELECTED BAR */
-    .loc-bar{
-      margin:0 18px 16px;
-      background:rgba(37,99,235,.12);
-      border:1px solid rgba(96,165,250,.2);
-      border-radius:13px;padding:10px 15px;
-      display:flex;align-items:center;gap:10px;
-      position:relative;z-index:10;
-    }
-    .loc-bar-icon{font-size:1rem;}
-    .loc-bar-info{flex:1;}
-    .loc-bar-negeri{font-size:0.7rem;color:var(--blue-bright);font-weight:600;}
-    .loc-bar-daerah{font-size:0.78rem;color:var(--white);font-weight:500;margin-top:1px;}
+/* Dropdown Panel */
+.dropdown-panel{
+  max-height:0;overflow:hidden;
+  transition:max-height 0.35s cubic-bezier(0.16,1,0.3,1);
+  background:rgba(8,14,31,0.5);
+  border-top:1px solid rgba(255,255,255,0.06);
+}
+.dropdown-panel.open{max-height:240px;overflow-y:auto;}
+.dropdown-panel::-webkit-scrollbar{width:3px;}
+.dropdown-panel::-webkit-scrollbar-track{background:transparent;}
+.dropdown-panel::-webkit-scrollbar-thumb{background:var(--grey-600);border-radius:99px;}
 
-    /* FOOTER */
-    .footer{
-      text-align:center;padding:20px 18px 10px;
-      font-size:0.63rem;color:var(--grey-600);
-      position:relative;z-index:10;
-    }
-    .footer a{color:var(--grey-500);text-decoration:none;}
-  </style>
+.dp-option{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 18px;cursor:pointer;
+  transition:background var(--t);
+  border-bottom:1px solid rgba(255,255,255,0.04);
+}
+.dp-option:last-child{border-bottom:none;}
+.dp-option:hover,.dp-option:active{background:var(--glass-h);}
+.dp-option.selected{background:rgba(78,144,232,0.12);}
+.dp-option-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--grey-600);flex-shrink:0;
+  transition:background var(--t);
+}
+.dp-option.selected .dp-option-dot{background:var(--blue-300);}
+.dp-option-text{
+  font-size:13px;color:var(--grey-300);font-weight:400;flex:1;line-height:1.35;
+}
+.dp-option.selected .dp-option-text{color:var(--white);font-weight:500;}
+.dp-option-code{font-size:10.5px;color:var(--grey-500);font-weight:600;flex-shrink:0;}
+.dp-option.selected .dp-option-code{color:var(--blue-300);}
+
+/* Divider between dropdowns */
+.loc-divider{height:1px;background:rgba(255,255,255,0.06);}
+
+/* ======= SELECTED LOCATION BAR ======= */
+.selected-loc{
+  margin:0 18px 16px;
+  background:linear-gradient(135deg,rgba(78,144,232,0.15),rgba(100,60,200,0.08));
+  border:1px solid rgba(78,144,232,0.25);
+  border-radius:var(--r-md);padding:11px 16px;
+  display:none;align-items:center;gap:10px;
+  position:relative;z-index:10;
+}
+.selected-loc.show{display:flex;}
+.sl-icon{font-size:18px;}
+.sl-info{flex:1;}
+.sl-negeri{font-size:11px;color:var(--blue-300);font-weight:600;letter-spacing:.3px;}
+.sl-daerah{font-size:13px;color:var(--white);font-weight:500;margin-top:1px;line-height:1.35;}
+.sl-code{font-size:10.5px;color:var(--grey-400);background:rgba(78,144,232,0.12);border:1px solid rgba(78,144,232,0.2);padding:2px 8px;border-radius:99px;}
+
+/* ======= COUNTDOWN CARD ======= */
+.cd-section{padding:0 18px;margin-bottom:16px;position:relative;z-index:10;}
+.cd-card{
+  background:linear-gradient(135deg,rgba(37,99,235,0.28) 0%,rgba(100,60,200,0.15) 100%);
+  border:1px solid rgba(100,170,250,0.22);
+  border-radius:var(--r-xl);padding:22px 20px;
+  backdrop-filter:blur(20px);position:relative;overflow:hidden;
+}
+.cd-card::before{
+  content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;
+  background:radial-gradient(circle,rgba(100,160,250,0.15) 0%,transparent 70%);pointer-events:none;
+}
+.cd-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;}
+.cd-eye{font-size:10.5px;text-transform:uppercase;letter-spacing:1.3px;color:var(--blue-300);font-weight:600;opacity:.85;}
+.cd-name{font-size:clamp(1.55rem,5vw,1.85rem);font-weight:800;color:var(--white);margin-top:5px;letter-spacing:-.5px;}
+.cd-time-str{font-size:13px;color:var(--grey-300);margin-top:3px;}
+.cd-icon-box{
+  width:52px;height:52px;background:rgba(255,255,255,0.1);
+  border:1px solid rgba(255,255,255,0.13);border-radius:var(--r-md);
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;
+}
+.cd-divider{height:1px;background:rgba(255,255,255,0.09);margin-bottom:18px;}
+.cd-bottom{display:flex;align-items:flex-end;justify-content:space-between;}
+.cd-timer{font-size:2.3rem;font-weight:800;color:var(--white);letter-spacing:3px;font-variant-numeric:tabular-nums;line-height:1;}
+.cd-timer-label{font-size:10px;color:var(--grey-400);margin-top:5px;text-transform:uppercase;letter-spacing:1px;}
+.cd-prog-wrap{width:105px;}
+.cd-prog-pct{font-size:11px;color:var(--grey-400);text-align:right;margin-bottom:5px;}
+.cd-prog{height:4px;background:rgba(255,255,255,0.09);border-radius:99px;overflow:hidden;}
+.cd-prog-bar{height:100%;background:linear-gradient(90deg,var(--blue-300),#a78bfa);border-radius:99px;transition:width 1s linear;}
+
+/* Empty CD state */
+.cd-empty{text-align:center;padding:10px 0;font-size:13px;color:var(--grey-400);}
+
+/* ======= PRAYER LIST ======= */
+.prayer-section{padding:0 18px;position:relative;z-index:10;}
+.prayer-card{
+  background:var(--glass);border:1px solid var(--glass-b);
+  border-radius:var(--r-xl);overflow:hidden;
+  backdrop-filter:blur(20px);
+}
+.pc-header{
+  padding:15px 18px;border-bottom:1px solid rgba(255,255,255,0.06);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.pc-title{font-size:13px;font-weight:700;color:var(--white);}
+.pc-zone-badge{
+  font-size:11px;color:var(--blue-300);font-weight:600;
+  background:rgba(78,144,232,0.13);border:1px solid rgba(78,144,232,0.25);
+  padding:3px 10px;border-radius:99px;
+}
+
+.p-row{
+  display:flex;align-items:center;padding:13px 18px;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  transition:background var(--t);position:relative;
+}
+.p-row:last-child{border-bottom:none;}
+.p-row.is-active{background:linear-gradient(90deg,rgba(78,144,232,0.14),rgba(167,139,250,0.07));}
+.p-row.is-active::before{
+  content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;
+  background:linear-gradient(180deg,var(--blue-300),#a78bfa);border-radius:0 3px 3px 0;
+}
+.p-row.is-past{opacity:.38;}
+
+.p-ico{
+  width:38px;height:38px;border-radius:11px;
+  background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);
+  display:flex;align-items:center;justify-content:center;font-size:1.05rem;
+  margin-right:13px;flex-shrink:0;
+}
+.p-row.is-active .p-ico{background:rgba(78,144,232,0.16);border-color:rgba(100,160,250,0.25);}
+.p-info{flex:1;}
+.p-name{font-size:14px;font-weight:600;color:var(--white);}
+.p-row.is-past .p-name{color:var(--grey-500);}
+.p-sub{font-size:11px;color:var(--grey-500);margin-top:1px;}
+.p-row.is-active .p-sub{color:var(--grey-400);}
+.p-right{text-align:right;}
+.p-time{font-size:15px;font-weight:700;color:var(--grey-200);font-variant-numeric:tabular-nums;}
+.p-row.is-active .p-time{color:var(--blue-300);}
+.p-badge{
+  display:inline-block;font-size:9.5px;font-weight:700;
+  padding:2px 8px;border-radius:99px;margin-top:3px;
+  text-transform:uppercase;letter-spacing:.5px;
+}
+.b-active{background:rgba(78,144,232,0.2);color:var(--blue-300);border:1px solid rgba(100,160,250,0.25);}
+.b-next{background:rgba(240,192,96,0.14);color:var(--gold);border:1px solid rgba(240,192,96,0.22);}
+
+/* Loading / error */
+.state-wrap{padding:44px 20px;text-align:center;}
+.spin{width:40px;height:40px;border:3px solid rgba(255,255,255,0.07);border-top:3px solid var(--blue-300);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.state-text{font-size:13px;color:var(--grey-500);}
+.retry-btn{
+  margin-top:14px;background:var(--blue-400);color:#fff;
+  border:none;padding:10px 26px;border-radius:99px;
+  font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;
+  box-shadow:0 4px 14px rgba(37,99,235,0.4);
+}
+
+/* ======= FOOTER ======= */
+.footer{text-align:center;padding:22px 18px 8px;font-size:11px;color:var(--grey-600);}
+.footer a{color:var(--grey-500);text-decoration:none;}
+</style>
 </head>
 <body>
 
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+
+<!-- HEADER -->
 <div class="header">
-  <div class="header-badge">🌙 Waktu Solat Malaysia</div>
-  <h1>Solat <span>Malaysia</span></h1>
-  <div class="header-sub">Data rasmi JAKIM • Semua negeri & daerah</div>
+  <div class="header-eyebrow">🌙 Waktu Solat</div>
+  <h1>Solat <em>Malaysia</em></h1>
+  <div class="header-sub">Data JAKIM • Semua negeri & daerah</div>
 </div>
 
+<!-- DATE / CLOCK -->
 <div class="date-pill">
-  <div>
-    <div class="date-masihi" id="date-masihi">—</div>
-    <div class="date-hijri" id="date-hijri">—</div>
+  <div class="dp-left">
+    <div class="dp-masihi" id="dp-masihi">—</div>
+    <div class="dp-hijri" id="dp-hijri">—</div>
   </div>
-  <div>
-    <div class="live-dot">LANGSUNG</div>
-    <div class="current-time" id="current-time">--:--:--</div>
+  <div class="dp-right">
+    <div class="live-badge">LANGSUNG</div>
+    <div class="dp-clock" id="dp-clock">--:--:--</div>
   </div>
 </div>
 
-<!-- NEGERI -->
-<div class="section">
-  <div class="section-label">🗺 Pilih Negeri</div>
-  <div class="negeri-scroll" id="negeri-scroll"></div>
-</div>
+<!-- LOCATION SELECTOR -->
+<div class="loc-section">
+  <div class="loc-label">📍 Pilih Lokasi</div>
+  <div class="loc-selector-card">
 
-<!-- DAERAH -->
-<div class="section">
-  <div class="section-label">📍 Pilih Daerah / Zon</div>
-  <div class="daerah-grid" id="daerah-grid">
-    <div class="loading-wrap" style="grid-column:1/-1;padding:20px 0;">
-      <div class="loading-text">Pilih negeri dahulu...</div>
+    <!-- NEGERI DROPDOWN -->
+    <div class="dropdown-row" id="negeri-row" onclick="toggleDropdown('negeri')">
+      <div class="dr-icon">🗺️</div>
+      <div class="dr-text">
+        <div class="dr-label">Negeri</div>
+        <div class="dr-value placeholder" id="negeri-val">Pilih negeri...</div>
+      </div>
+      <div class="dr-chevron" id="negeri-chevron">▼</div>
     </div>
+    <div class="dropdown-panel" id="negeri-panel">
+      <div id="negeri-options"></div>
+    </div>
+
+    <div class="loc-divider"></div>
+
+    <!-- DAERAH DROPDOWN -->
+    <div class="dropdown-row" id="daerah-row" onclick="toggleDropdown('daerah')" style="opacity:.45;pointer-events:none;" id="daerah-row">
+      <div class="dr-icon">📍</div>
+      <div class="dr-text">
+        <div class="dr-label">Daerah / Zon</div>
+        <div class="dr-value placeholder" id="daerah-val">Pilih daerah...</div>
+      </div>
+      <div class="dr-chevron" id="daerah-chevron">▼</div>
+    </div>
+    <div class="dropdown-panel" id="daerah-panel">
+      <div id="daerah-options"></div>
+    </div>
+
   </div>
 </div>
 
-<!-- LOKASI TERPILIH -->
-<div class="loc-bar" id="loc-bar" style="display:none">
-  <div class="loc-bar-icon">📍</div>
-  <div class="loc-bar-info">
-    <div class="loc-bar-negeri" id="loc-negeri">—</div>
-    <div class="loc-bar-daerah" id="loc-daerah">—</div>
+<!-- SELECTED LOCATION BAR -->
+<div class="selected-loc" id="selected-loc">
+  <div class="sl-icon">📍</div>
+  <div class="sl-info">
+    <div class="sl-negeri" id="sl-negeri">—</div>
+    <div class="sl-daerah" id="sl-daerah">—</div>
   </div>
+  <div class="sl-code" id="sl-code">—</div>
 </div>
 
 <!-- COUNTDOWN -->
-<div class="countdown-wrap">
-  <div class="countdown-card">
+<div class="cd-section">
+  <div class="cd-card">
     <div class="cd-top">
       <div>
-        <div class="cd-label">Waktu Solat Seterusnya</div>
-        <div class="cd-prayer-name" id="cd-name">—</div>
-        <div class="cd-prayer-time" id="cd-time">—</div>
+        <div class="cd-eye">Waktu Solat Seterusnya</div>
+        <div class="cd-name" id="cd-name">—</div>
+        <div class="cd-time-str" id="cd-time-str">—</div>
       </div>
-      <div class="cd-icon" id="cd-icon">🕐</div>
+      <div class="cd-icon-box" id="cd-icon">🕐</div>
     </div>
     <div class="cd-divider"></div>
     <div class="cd-bottom">
@@ -308,9 +388,9 @@
         <div class="cd-timer" id="cd-timer">--:--:--</div>
         <div class="cd-timer-label">masa berbaki</div>
       </div>
-      <div class="cd-progress-wrap">
-        <div class="cd-progress-label" id="cd-pct">0%</div>
-        <div class="cd-progress"><div class="cd-progress-bar" id="cd-bar" style="width:0%"></div></div>
+      <div class="cd-prog-wrap">
+        <div class="cd-prog-pct" id="cd-pct">0%</div>
+        <div class="cd-prog"><div class="cd-prog-bar" id="cd-bar" style="width:0%"></div></div>
       </div>
     </div>
   </div>
@@ -318,35 +398,31 @@
 
 <!-- PRAYER LIST -->
 <div class="prayer-section">
-  <div class="prayer-glass-card" id="prayer-glass-card">
-    <div class="pcard-header">
-      <div class="pcard-title">🕌 Jadual Hari Ini</div>
-      <div class="pcard-zone" id="pcard-zone">—</div>
+  <div class="prayer-card" id="prayer-card">
+    <div class="pc-header">
+      <div class="pc-title">🕌 Jadual Hari Ini</div>
+      <div class="pc-zone-badge" id="pc-zone">—</div>
     </div>
     <div id="prayer-list">
-      <div class="loading-wrap">
-        <div class="loading-text">Pilih negeri dan daerah untuk melihat waktu solat</div>
+      <div class="state-wrap">
+        <div class="state-text">Pilih lokasi anda untuk melihat waktu solat</div>
       </div>
     </div>
   </div>
 </div>
 
-<div class="footer">Data via <a href="https://aladhan.com" target="_blank">AlAdhan API</a> (JAKIM Method) &nbsp;•&nbsp; Kod Zon: <a href="https://www.e-solat.gov.my" target="_blank">JAKIM</a> &nbsp;•&nbsp; © 2026</div>
+<div class="footer">Data via <a href="https://aladhan.com" target="_blank" rel="noopener">AlAdhan API</a> (Kaedah JAKIM) &nbsp;•&nbsp; © 2026</div>
 
 <script>
-// =====================================================
-// DATA ZONES — JAKIM CODES (semua negeri Malaysia)
-// =====================================================
+/* ========== ZONE DATA ========== */
 const ZONES = [
-  // Wilayah Persekutuan
   {code:"WLY01",negeri:"W.P. Kuala Lumpur",daerah:"Kuala Lumpur, Putrajaya",lat:3.1478,lng:101.6953},
   {code:"WLY02",negeri:"W.P. Labuan",daerah:"Labuan",lat:5.2831,lng:115.2308},
-  // Johor
+  {code:"WLY03",negeri:"W.P. Putrajaya",daerah:"Putrajaya",lat:2.9264,lng:101.6964},
   {code:"JHR01",negeri:"Johor",daerah:"Pulau Aur, Pulau Pemanggil",lat:2.4654,lng:104.5160},
   {code:"JHR02",negeri:"Johor",daerah:"Johor Bahru, Kota Tinggi, Mersing, Kulai",lat:1.4927,lng:103.7414},
   {code:"JHR03",negeri:"Johor",daerah:"Kluang, Pontian",lat:2.0228,lng:103.3214},
   {code:"JHR04",negeri:"Johor",daerah:"Batu Pahat, Muar, Segamat, Gemas, Tangkak",lat:1.8547,lng:102.9325},
-  // Kedah
   {code:"KDH01",negeri:"Kedah",daerah:"Kota Setar, Kubang Pasu, Pokok Sena",lat:6.1248,lng:100.3673},
   {code:"KDH02",negeri:"Kedah",daerah:"Kuala Muda, Yan, Pendang",lat:5.7480,lng:100.5269},
   {code:"KDH03",negeri:"Kedah",daerah:"Padang Terap, Sik",lat:6.0333,lng:100.7500},
@@ -354,23 +430,18 @@ const ZONES = [
   {code:"KDH05",negeri:"Kedah",daerah:"Bandar Baharu, Kulim",lat:5.3667,lng:100.5500},
   {code:"KDH06",negeri:"Kedah",daerah:"Langkawi",lat:6.3500,lng:99.8000},
   {code:"KDH07",negeri:"Kedah",daerah:"Puncak Gunung Jerai",lat:5.7833,lng:100.4333},
-  // Kelantan
   {code:"KTN01",negeri:"Kelantan",daerah:"Kota Bharu, Bachok, Pasir Mas, Tumpat, Pasir Puteh, Tanah Merah, Machang, Kuala Krai",lat:6.1254,lng:102.2381},
   {code:"KTN02",negeri:"Kelantan",daerah:"Gua Musang, Jeli, Lojing",lat:4.8825,lng:101.9700},
-  // Melaka
   {code:"MLK01",negeri:"Melaka",daerah:"Seluruh Negeri Melaka",lat:2.1897,lng:102.2501},
-  // Negeri Sembilan
   {code:"NGS01",negeri:"Negeri Sembilan",daerah:"Tampin, Jempol",lat:2.7297,lng:102.2288},
   {code:"NGS02",negeri:"Negeri Sembilan",daerah:"Jelebu, Kuala Pilah, Rembau",lat:3.0833,lng:102.0500},
   {code:"NGS03",negeri:"Negeri Sembilan",daerah:"Port Dickson, Seremban",lat:2.7297,lng:101.9381},
-  // Pahang
   {code:"PHG01",negeri:"Pahang",daerah:"Pulau Tioman",lat:2.8128,lng:104.1576},
   {code:"PHG02",negeri:"Pahang",daerah:"Kuantan, Pekan, Rompin, Muadzam Shah",lat:3.8077,lng:103.3260},
   {code:"PHG03",negeri:"Pahang",daerah:"Jerantut, Temerloh, Maran, Bera, Chenor, Jengka",lat:3.4500,lng:102.4333},
   {code:"PHG04",negeri:"Pahang",daerah:"Bentong, Lipis, Raub",lat:3.5217,lng:101.9097},
   {code:"PHG05",negeri:"Pahang",daerah:"Genting Sempah, Janda Baik, Bukit Tinggi",lat:3.4167,lng:101.7833},
   {code:"PHG06",negeri:"Pahang",daerah:"Cameron Highlands, Genting Highlands, Bukit Fraser",lat:4.4667,lng:101.3833},
-  // Perak
   {code:"PRK01",negeri:"Perak",daerah:"Tapah, Slim River, Tanjung Malim",lat:3.7500,lng:101.2833},
   {code:"PRK02",negeri:"Perak",daerah:"Ipoh, Batu Gajah, Kampar, Sg. Siput, Kuala Kangsar",lat:4.5841,lng:101.0829},
   {code:"PRK03",negeri:"Perak",daerah:"Lenggong, Pengkalan Hulu, Grik",lat:5.4167,lng:101.0333},
@@ -378,252 +449,310 @@ const ZONES = [
   {code:"PRK05",negeri:"Perak",daerah:"Teluk Intan, Bagan Datuk, Kg. Gajah, Lumut, Sitiawan, P. Pangkor",lat:4.0260,lng:101.0228},
   {code:"PRK06",negeri:"Perak",daerah:"Selama, Taiping, Bagan Serai, Parit Buntar",lat:4.8500,lng:100.7333},
   {code:"PRK07",negeri:"Perak",daerah:"Bukit Larut",lat:4.8667,lng:100.7833},
-  // Perlis
   {code:"PLS01",negeri:"Perlis",daerah:"Seluruh Negeri Perlis",lat:6.4449,lng:100.2048},
-  // Pulau Pinang
   {code:"PNG01",negeri:"Pulau Pinang",daerah:"Seluruh Negeri Pulau Pinang",lat:5.4141,lng:100.3288},
-  // Selangor
   {code:"SGR01",negeri:"Selangor",daerah:"Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam",lat:3.1570,lng:101.7010},
   {code:"SGR02",negeri:"Selangor",daerah:"Kuala Selangor, Sabak Bernam",lat:3.3448,lng:101.1436},
   {code:"SGR03",negeri:"Selangor",daerah:"Klang, Kuala Langat",lat:3.0319,lng:101.3868},
-  // Terengganu
   {code:"TRG01",negeri:"Terengganu",daerah:"Kuala Terengganu, Marang, Kuala Nerus",lat:5.3317,lng:103.1408},
   {code:"TRG02",negeri:"Terengganu",daerah:"Besut, Setiu",lat:5.7750,lng:102.5500},
   {code:"TRG03",negeri:"Terengganu",daerah:"Hulu Terengganu",lat:4.9500,lng:102.7667},
   {code:"TRG04",negeri:"Terengganu",daerah:"Dungun, Kemaman",lat:4.7578,lng:103.4163},
-  // Sabah
-  {code:"SBH01",negeri:"Sabah",daerah:"Sandakan, Bukit Garam, Semawang, Temanggong, Tambisan",lat:5.8402,lng:118.1179},
-  {code:"SBH02",negeri:"Sabah",daerah:"Beluran, Telupid, Pinangah, Terusan, Kuamut",lat:5.9667,lng:117.5833},
-  {code:"SBH03",negeri:"Sabah",daerah:"Lahad Datu, Silabukan, Kunak, Sahabat, Semporna, Tungku",lat:5.0220,lng:118.3294},
+  {code:"SBH01",negeri:"Sabah",daerah:"Sandakan, Bukit Garam, Semawang, Tambisan",lat:5.8402,lng:118.1179},
+  {code:"SBH02",negeri:"Sabah",daerah:"Beluran, Telupid, Pinangah, Kuamut",lat:5.9667,lng:117.5833},
+  {code:"SBH03",negeri:"Sabah",daerah:"Lahad Datu, Silabukan, Kunak, Semporna, Tungku",lat:5.0220,lng:118.3294},
   {code:"SBH04",negeri:"Sabah",daerah:"Tawau, Balong, Merotai, Kalabakan",lat:4.2449,lng:117.8912},
   {code:"SBH05",negeri:"Sabah",daerah:"Kudat, Kota Marudu, Pitas, Pulau Banggi",lat:6.8877,lng:116.8379},
   {code:"SBH06",negeri:"Sabah",daerah:"Gunung Kinabalu",lat:6.0750,lng:116.5583},
   {code:"SBH07",negeri:"Sabah",daerah:"Kota Kinabalu, Ranau, Kota Belud, Tuaran, Penampang, Papar",lat:5.9804,lng:116.0735},
   {code:"SBH08",negeri:"Sabah",daerah:"Pensiangan, Keningau, Tambunan, Nabawan",lat:5.3390,lng:116.1688},
-  {code:"SBH09",negeri:"Sabah",daerah:"Beaufort, Kuala Penyu, Sipitang, Tenom, Long Pasia, Membakut",lat:5.3635,lng:115.7488},
-  // Sarawak
+  {code:"SBH09",negeri:"Sabah",daerah:"Beaufort, Kuala Penyu, Sipitang, Tenom, Membakut",lat:5.3635,lng:115.7488},
   {code:"SWK01",negeri:"Sarawak",daerah:"Limbang, Lawas, Sundar, Trusan",lat:4.7500,lng:115.0000},
   {code:"SWK02",negeri:"Sarawak",daerah:"Miri, Niah, Bekenu, Sibuti, Marudi",lat:4.3995,lng:113.9914},
-  {code:"SWK03",negeri:"Sarawak",daerah:"Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu",lat:3.1667,lng:113.0333},
-  {code:"SWK04",negeri:"Sarawak",daerah:"Sibu, Mukah, Dalat, Song, Igan, Oya, Balingian, Kanowit, Kapit",lat:2.2882,lng:111.8325},
-  {code:"SWK05",negeri:"Sarawak",daerah:"Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai",lat:2.1307,lng:111.5186},
-  {code:"SWK06",negeri:"Sarawak",daerah:"Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Betong",lat:1.2397,lng:111.4581},
-  {code:"SWK07",negeri:"Sarawak",daerah:"Serian, Simunjan, Samarahan, Sebuyau, Meludam",lat:1.1833,lng:110.5167},
+  {code:"SWK03",negeri:"Sarawak",daerah:"Pandan, Belaga, Bintulu",lat:3.1667,lng:113.0333},
+  {code:"SWK04",negeri:"Sarawak",daerah:"Sibu, Mukah, Dalat, Song, Kapit",lat:2.2882,lng:111.8325},
+  {code:"SWK05",negeri:"Sarawak",daerah:"Sarikei, Matu, Julau, Bintangor, Belawai",lat:2.1307,lng:111.5186},
+  {code:"SWK06",negeri:"Sarawak",daerah:"Lubok Antu, Sri Aman, Betong",lat:1.2397,lng:111.4581},
+  {code:"SWK07",negeri:"Sarawak",daerah:"Serian, Simunjan, Samarahan, Sebuyau",lat:1.1833,lng:110.5167},
   {code:"SWK08",negeri:"Sarawak",daerah:"Kuching, Bau, Lundu, Sematan",lat:1.5533,lng:110.3592},
   {code:"SWK09",negeri:"Sarawak",daerah:"Zon Khas (Kampung Patarikan)",lat:1.9000,lng:111.5000},
 ];
 
-const PRAYERS_DEF=[
-  {key:'Imsak',  label:'Imsak',  icon:'🌑',sub:'Waktu menahan diri'},
-  {key:'Fajr',   label:'Subuh',  icon:'🌅',sub:'Solat Fajar'},
-  {key:'Sunrise',label:'Syuruk', icon:'☀️', sub:'Terbit Matahari'},
-  {key:'Dhuhr',  label:'Zohor',  icon:'🌤', sub:'Tengah Hari'},
-  {key:'Asr',    label:'Asar',   icon:'🌥', sub:'Petang'},
-  {key:'Maghrib',label:'Maghrib',icon:'🌇',sub:'Terbenam Matahari'},
-  {key:'Isha',   label:'Isyak',  icon:'🌙',sub:'Malam'},
+const PRAYERS_DEF = [
+  {key:"Imsak",   label:"Imsak",   icon:"🌑", sub:"Waktu menahan diri"},
+  {key:"Fajr",    label:"Subuh",   icon:"🌅", sub:"Solat Fajar"},
+  {key:"Sunrise", label:"Syuruk",  icon:"☀️",  sub:"Terbit Matahari"},
+  {key:"Dhuhr",   label:"Zohor",   icon:"🌤", sub:"Tengah Hari"},
+  {key:"Asr",     label:"Asar",    icon:"🌥", sub:"Petang"},
+  {key:"Maghrib", label:"Maghrib", icon:"🌇", sub:"Terbenam Matahari"},
+  {key:"Isha",    label:"Isyak",   icon:"🌙", sub:"Malam"},
 ];
-const SOLAT_KEYS=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
-const DAYS_MS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
-const MONTHS_FULL=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const SOLAT_KEYS = ["Fajr","Dhuhr","Asr","Maghrib","Isha"];
+const DAYS_MS    = ["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
+const MONTHS_FL  = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
 
-let currentZone=null;
-let prayerData=null;
-let cdInterval=null;
-let clockInterval=null;
+/* ========== STATE ========== */
+let selNegeri = null, selZone = null;
+let cdInterval = null;
 
-// ---- BUILD NEGERI LIST ----
-function buildNegeriList(){
-  const negeriSet=[...new Set(ZONES.map(z=>z.negeri))];
-  const scroll=document.getElementById('negeri-scroll');
-  scroll.innerHTML=negeriSet.map(n=>`
-    <div class="negeri-chip" onclick="selectNegeri('${n}',this)">${n}</div>
-  `).join('');
+/* ========== INIT DROPDOWNS ========== */
+function buildNegeriOptions() {
+  const negeriList = [...new Set(ZONES.map(z => z.negeri))];
+  const container  = document.getElementById("negeri-options");
+  container.innerHTML = negeriList.map(n => `
+    <div class="dp-option" onclick="pickNegeri('${n}',this)">
+      <div class="dp-option-dot"></div>
+      <div class="dp-option-text">${n}</div>
+    </div>`).join("");
 }
 
-// ---- SELECT NEGERI ----
-function selectNegeri(negeri,el){
-  document.querySelectorAll('.negeri-chip').forEach(c=>c.classList.remove('active'));
-  el.classList.add('active');
-  const zones=ZONES.filter(z=>z.negeri===negeri);
-  const grid=document.getElementById('daerah-grid');
-  grid.innerHTML=zones.map(z=>`
-    <div class="daerah-chip" data-code="${z.code}" onclick="selectDaerah('${z.code}',this)">
-      <span class="dc-code">${z.code}</span>
-      <span class="dc-name">${z.daerah}</span>
-    </div>
-  `).join('');
-  // Auto-select first zone
-  const firstChip=grid.querySelector('.daerah-chip');
-  if(firstChip) firstChip.click();
+function buildDaerahOptions(negeri) {
+  const zones     = ZONES.filter(z => z.negeri === negeri);
+  const container = document.getElementById("daerah-options");
+  container.innerHTML = zones.map(z => `
+    <div class="dp-option" data-code="${z.code}" onclick="pickDaerah('${z.code}',this)">
+      <div class="dp-option-dot"></div>
+      <div class="dp-option-text">${z.daerah}</div>
+      <div class="dp-option-code">${z.code}</div>
+    </div>`).join("");
 }
 
-// ---- SELECT DAERAH ----
-function selectDaerah(code,el){
-  document.querySelectorAll('.daerah-chip').forEach(c=>c.classList.remove('active'));
-  el.classList.add('active');
-  const zone=ZONES.find(z=>z.code===code);
-  if(!zone) return;
-  currentZone=zone;
-  document.getElementById('pcard-zone').textContent=code;
-  // loc bar
-  document.getElementById('loc-bar').style.display='flex';
-  document.getElementById('loc-negeri').textContent=zone.negeri;
-  document.getElementById('loc-daerah').textContent=zone.daerah;
-  loadPrayerTimes(zone);
+/* ========== TOGGLE DROPDOWN ========== */
+let openDropdown = null;
+
+function toggleDropdown(which) {
+  if (which === "daerah" && !selNegeri) return;
+  const panel = document.getElementById(which + "-panel");
+  const row   = document.getElementById(which + "-row");
+
+  if (openDropdown && openDropdown !== which) {
+    const op = document.getElementById(openDropdown + "-panel");
+    const or = document.getElementById(openDropdown + "-row");
+    op.classList.remove("open");
+    or.classList.remove("open");
+  }
+
+  const isOpen = panel.classList.contains("open");
+  panel.classList.toggle("open", !isOpen);
+  row.classList.toggle("open", !isOpen);
+  openDropdown = !isOpen ? which : null;
 }
 
-// ---- CLOCK ----
-function updateClock(){
-  const now=new Date();
-  document.getElementById('current-time').textContent=
-    now.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function closeAll() {
+  ["negeri","daerah"].forEach(w => {
+    document.getElementById(w+"-panel").classList.remove("open");
+    document.getElementById(w+"-row").classList.remove("open");
+  });
+  openDropdown = null;
 }
 
-// ---- DATE ----
-function updateDate(hijriData){
-  const now=new Date();
-  document.getElementById('date-masihi').textContent=
-    `${DAYS_MS[now.getDay()]}, ${now.getDate()} ${MONTHS_FULL[now.getMonth()]} ${now.getFullYear()}`;
-  if(hijriData){
-    document.getElementById('date-hijri').textContent=
-      `${hijriData.day} ${hijriData.month.en} ${hijriData.year} H`;
+/* ========== PICK NEGERI ========== */
+function pickNegeri(negeri, el) {
+  selNegeri = negeri;
+  // Update display
+  const valEl = document.getElementById("negeri-val");
+  valEl.textContent = negeri;
+  valEl.classList.remove("placeholder");
+  // Mark selected in options
+  document.querySelectorAll("#negeri-options .dp-option").forEach(o => o.classList.remove("selected"));
+  el.classList.add("selected");
+  // Enable daerah row
+  const dRow = document.getElementById("daerah-row");
+  dRow.style.opacity = "1";
+  dRow.style.pointerEvents = "auto";
+  // Reset daerah
+  const dVal = document.getElementById("daerah-val");
+  dVal.textContent = "Pilih daerah...";
+  dVal.classList.add("placeholder");
+  selZone = null;
+  // Build daerah options
+  buildDaerahOptions(negeri);
+  // Close negeri, open daerah
+  closeAll();
+  // Auto open daerah
+  setTimeout(() => toggleDropdown("daerah"), 80);
+}
+
+/* ========== PICK DAERAH ========== */
+function pickDaerah(code, el) {
+  const zone = ZONES.find(z => z.code === code);
+  if (!zone) return;
+  selZone = zone;
+  // Update display
+  const valEl = document.getElementById("daerah-val");
+  valEl.textContent = zone.daerah;
+  valEl.classList.remove("placeholder");
+  // Mark selected
+  document.querySelectorAll("#daerah-options .dp-option").forEach(o => o.classList.remove("selected"));
+  el.classList.add("selected");
+  closeAll();
+  // Location bar
+  document.getElementById("selected-loc").classList.add("show");
+  document.getElementById("sl-negeri").textContent  = zone.negeri;
+  document.getElementById("sl-daerah").textContent  = zone.daerah;
+  document.getElementById("sl-code").textContent    = zone.code;
+  document.getElementById("pc-zone").textContent    = zone.code;
+  // Load prayer times
+  loadPrayers(zone);
+}
+
+/* ========== CLOCK ========== */
+function updateClock() {
+  const now = new Date();
+  document.getElementById("dp-clock").textContent =
+    now.toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+}
+
+/* ========== DATE ========== */
+function updateDate(hijri) {
+  const now = new Date();
+  document.getElementById("dp-masihi").textContent =
+    `${DAYS_MS[now.getDay()]}, ${now.getDate()} ${MONTHS_FL[now.getMonth()]} ${now.getFullYear()}`;
+  if (hijri) {
+    document.getElementById("dp-hijri").textContent =
+      `${hijri.day} ${hijri.month.en} ${hijri.year}H`;
   }
 }
 
-// ---- PARSE TIME ----
-function parseTime(str){
-  const clean=(str||'').replace(/\s*\(.*\)/,'').trim();
-  const [h,m]=clean.split(':').map(Number);
-  const d=new Date();d.setHours(h,m,0,0);return d;
+/* ========== PRAYER HELPERS ========== */
+function parseT(str) {
+  const s = (str||"").replace(/\s*\(.*\)/, "").trim();
+  const [h, m] = s.split(":").map(Number);
+  const d = new Date(); d.setHours(h,m,0,0); return d;
 }
-function fmtTime(str){return (str||'').replace(/\s*\(.*\)/,'').trim().substring(0,5);}
+function fmtT(str) { return (str||"").replace(/\s*\(.*\)/, "").trim().slice(0,5); }
 
-// ---- FIND NEXT PRAYER ----
-function findNext(timings){
-  const now=new Date();
-  let activePrayer=null,nextKey=null;
-  for(let i=SOLAT_KEYS.length-1;i>=0;i--){
-    if(now>=parseTime(timings[SOLAT_KEYS[i]])){
-      activePrayer=SOLAT_KEYS[i];
-      nextKey=(i+1<SOLAT_KEYS.length)?SOLAT_KEYS[i+1]:'__tomorrow__';
+function findNext(timings) {
+  const now = new Date();
+  let active = null, next = null;
+  for (let i = SOLAT_KEYS.length - 1; i >= 0; i--) {
+    if (now >= parseT(timings[SOLAT_KEYS[i]])) {
+      active = SOLAT_KEYS[i];
+      next   = (i+1 < SOLAT_KEYS.length) ? SOLAT_KEYS[i+1] : "__tomorrow__";
       break;
     }
   }
-  if(!activePrayer) nextKey='Fajr';
-  return{activePrayer,nextKey};
+  if (!active) next = "Fajr";
+  return {active, next};
 }
 
-// ---- RENDER ----
-function renderPrayers(timings){
-  const now=new Date();
-  const{activePrayer,nextKey}=findNext(timings);
-  let html='';
-  for(const p of PRAYERS_DEF){
-    const timeStr=fmtTime(timings[p.key]);
-    const pTime=parseTime(timings[p.key]);
-    const isPast=now>pTime&&p.key!=='Sunrise';
-    const isActive=p.key===activePrayer;
-    const isNext=p.key===nextKey&&nextKey!=='__tomorrow__';
-    let rowCls='';
-    if(isActive)rowCls='is-active';
-    else if(isNext)rowCls='is-next';
-    else if(isPast)rowCls='is-past';
-    let badge='';
-    if(isActive)badge='<span class="p-badge badge-active">Sekarang</span>';
-    else if(isNext)badge='<span class="p-badge badge-next">Seterusnya</span>';
-    html+=`
-      <div class="prayer-row ${rowCls}">
-        <div class="p-icon-wrap">${p.icon}</div>
+/* ========== RENDER ========== */
+function renderPrayers(timings) {
+  const now = new Date();
+  const {active, next} = findNext(timings);
+  const activeIdx = SOLAT_KEYS.indexOf(active);
+  let html = "";
+  for (const p of PRAYERS_DEF) {
+    const ts = fmtT(timings[p.key]);
+    const pt = parseT(timings[p.key]);
+    const isPast   = now > pt && p.key !== "Sunrise";
+    const isActive = p.key === active;
+    const isNext   = p.key === next && next !== "__tomorrow__";
+    let cls = "";
+    if (isActive)    cls = "is-active";
+    else if (isNext) cls = "is-next";
+    else if (isPast) cls = "is-past";
+    let badge = "";
+    if (isActive)    badge = '<span class="p-badge b-active">Sekarang</span>';
+    else if (isNext) badge = '<span class="p-badge b-next">Seterusnya</span>';
+    html += `
+      <div class="p-row ${cls}">
+        <div class="p-ico">${p.icon}</div>
         <div class="p-info">
           <div class="p-name">${p.label}</div>
           <div class="p-sub">${p.sub}</div>
         </div>
         <div class="p-right">
-          <div class="p-time">${timeStr||'—'}</div>
+          <div class="p-time">${ts||"—"}</div>
           ${badge}
         </div>
       </div>`;
   }
-  document.getElementById('prayer-list').innerHTML=html;
-  startCountdown(timings,activePrayer,nextKey);
+  document.getElementById("prayer-list").innerHTML = html;
+  // Countdown
+  const prevT = activeIdx >= 0 ? parseT(timings[SOLAT_KEYS[activeIdx]]) : null;
+  startCountdown(timings, active, next, prevT);
 }
 
-// ---- COUNTDOWN ----
-function startCountdown(timings,activePrayer,nextKey){
-  if(cdInterval)clearInterval(cdInterval);
-  const activeIdx=SOLAT_KEYS.indexOf(activePrayer);
-  const prevTime=activeIdx>=0?parseTime(timings[SOLAT_KEYS[activeIdx]]):null;
-  function tick(){
-    const now=new Date();
-    let target,targetName,targetTime,targetIcon;
-    if(nextKey==='__tomorrow__'){
-      const tom=new Date(now);tom.setDate(tom.getDate()+1);
-      const[h,m]=fmtTime(timings['Fajr']).split(':').map(Number);
-      tom.setHours(h,m,0,0);target=tom;
-      targetName='Subuh';targetTime='Esok · '+fmtTime(timings['Fajr']);targetIcon='🌅';
-    } else if(nextKey){
-      target=parseTime(timings[nextKey]);
-      const pDef=PRAYERS_DEF.find(p=>p.key===nextKey);
-      targetName=pDef?pDef.label:nextKey;
-      targetTime=fmtTime(timings[nextKey]);
-      targetIcon=pDef?pDef.icon:'🕐';
+/* ========== COUNTDOWN ========== */
+function startCountdown(timings, active, next, prevT) {
+  if (cdInterval) clearInterval(cdInterval);
+  function tick() {
+    const now = new Date();
+    let target, tName, tTime, tIcon;
+    if (next === "__tomorrow__") {
+      const tom = new Date(now); tom.setDate(tom.getDate()+1);
+      const [h,m] = fmtT(timings["Fajr"]).split(":").map(Number);
+      tom.setHours(h,m,0,0); target = tom;
+      tName = "Subuh"; tTime = "Esok · " + fmtT(timings["Fajr"]); tIcon = "🌅";
+    } else if (next) {
+      target = parseT(timings[next]);
+      const pd = PRAYERS_DEF.find(p => p.key === next);
+      tName = pd ? pd.label : next;
+      tTime = fmtT(timings[next]);
+      tIcon = pd ? pd.icon : "🕐";
     } else return;
-    const diff=target-now;
-    if(diff<=0){clearInterval(cdInterval);if(currentZone)loadPrayerTimes(currentZone);return;}
-    const h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
-    document.getElementById('cd-timer').textContent=
-      `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-    document.getElementById('cd-name').textContent=targetName;
-    document.getElementById('cd-time').textContent=targetTime;
-    document.getElementById('cd-icon').textContent=targetIcon;
-    let pct=0;
-    if(prevTime){const total=target-prevTime,elapsed=now-prevTime;pct=Math.min(100,Math.max(0,Math.round(elapsed/total*100)));}
-    document.getElementById('cd-bar').style.width=pct+'%';
-    document.getElementById('cd-pct').textContent=pct+'%';
+    const diff = target - now;
+    if (diff <= 0) { clearInterval(cdInterval); if (selZone) loadPrayers(selZone); return; }
+    const h = Math.floor(diff/3600000), m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000);
+    document.getElementById("cd-timer").textContent =
+      `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    document.getElementById("cd-name").textContent     = tName;
+    document.getElementById("cd-time-str").textContent = tTime;
+    document.getElementById("cd-icon").textContent     = tIcon;
+    let pct = 0;
+    if (prevT) { const tot = target - prevT, el = now - prevT; pct = Math.min(100, Math.max(0, Math.round(el/tot*100))); }
+    document.getElementById("cd-bar").style.width = pct + "%";
+    document.getElementById("cd-pct").textContent = pct + "%";
   }
-  tick();cdInterval=setInterval(tick,1000);
+  tick();
+  cdInterval = setInterval(tick, 1000);
 }
 
-// ---- FETCH API ----
-async function loadPrayerTimes(zone){
-  const list=document.getElementById('prayer-list');
-  list.innerHTML='<div class="loading-wrap"><div class="loader"></div><div class="loading-text">Memuatkan waktu solat...</div></div>';
-  const now=new Date();
-  const dd=String(now.getDate()).padStart(2,'0');
-  const mm=String(now.getMonth()+1).padStart(2,'0');
-  const yyyy=now.getFullYear();
-  const url=`https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${zone.lat}&longitude=${zone.lng}&method=3&school=0`;
-  try{
-    const res=await fetch(url);
-    if(!res.ok)throw new Error('HTTP '+res.status);
-    const json=await res.json();
-    if(json.code!==200)throw new Error('API error');
-    prayerData=json.data.timings;
+/* ========== FETCH ========== */
+async function loadPrayers(zone) {
+  const list = document.getElementById("prayer-list");
+  list.innerHTML = '<div class="state-wrap"><div class="spin"></div><div class="state-text">Memuatkan waktu solat...</div></div>';
+  const now = new Date();
+  const dd  = String(now.getDate()).padStart(2,"0");
+  const mm  = String(now.getMonth()+1).padStart(2,"0");
+  const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${now.getFullYear()}?latitude=${zone.lat}&longitude=${zone.lng}&method=3&school=0`;
+  try {
+    const res  = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+    if (json.code !== 200) throw new Error("API error");
     updateDate(json.data.date.hijri);
     renderPrayers(json.data.timings);
-  } catch(err){
-    console.error(err);
-    list.innerHTML=`<div class="error-wrap">
-      <div class="error-icon">⚠️</div>
-      <div class="error-text">Gagal mendapatkan data.<br>Sila semak sambungan internet anda.</div>
-      <button class="retry-btn" onclick="retryLoad()">🔄 Cuba Semula</button>
+  } catch(e) {
+    console.error(e);
+    list.innerHTML = `<div class="state-wrap">
+      <div style="font-size:2rem;margin-bottom:12px">⚠️</div>
+      <div class="state-text">Gagal mendapatkan data.<br>Sila semak sambungan internet.</div>
+      <button class="retry-btn" onclick="if(selZone)loadPrayers(selZone)">🔄 Cuba Semula</button>
     </div>`;
   }
 }
-function retryLoad(){if(currentZone)loadPrayerTimes(currentZone);}
 
-// ---- INIT ----
+/* ========== BOOT ========== */
 updateDate(null);
 updateClock();
-clockInterval=setInterval(updateClock,1000);
-buildNegeriList();
+setInterval(updateClock, 1000);
+buildNegeriOptions();
 
-// Auto-select Selangor + SGR01
-setTimeout(()=>{
-  const chips=[...document.querySelectorAll('.negeri-chip')];
-  const selangorChip=chips.find(c=>c.textContent==='Selangor');
-  if(selangorChip) selangorChip.click();
-},100);
+// Auto-select Selangor + SGR01 on load
+setTimeout(() => {
+  const negOpt = [...document.querySelectorAll("#negeri-options .dp-option")]
+    .find(el => el.querySelector(".dp-option-text").textContent === "Selangor");
+  if (negOpt) {
+    pickNegeri("Selangor", negOpt);
+    // Then auto-pick SGR01 after daerah panel is built
+    setTimeout(() => {
+      const dOpt = document.querySelector('#daerah-options .dp-option[data-code="SGR01"]');
+      if (dOpt) pickDaerah("SGR01", dOpt);
+    }, 120);
+  }
+}, 100);
 </script>
 </body>
 </html>
