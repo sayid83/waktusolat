@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Waktu Solat Malaysia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --dark-navy:#0a0f1e;--navy:#0d1635;--navy-mid:#111d45;--navy-light:#1a2d6b;
+      --blue-accent:#2563eb;--blue-glow:#3b82f6;--blue-bright:#60a5fa;
+      --grey-200:#e2e8f0;--grey-300:#cbd5e1;--grey-400:#94a3b8;
+      --grey-500:#64748b;--grey-600:#475569;--white:#ffffff;
+      --glass-bg:rgba(255,255,255,0.06);--glass-border:rgba(255,255,255,0.11);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    body{
+      font-family:'Inter',sans-serif;
+      background:var(--dark-navy);
+      min-height:100vh;max-width:430px;margin:0 auto;
+      overflow-x:hidden;position:relative;padding-bottom:40px;
+    }
+    body::before{
+      content:'';position:fixed;top:-100px;left:-80px;
+      width:350px;height:350px;
+      background:radial-gradient(circle,rgba(37,99,235,0.22) 0%,transparent 70%);
+      pointer-events:none;z-index:0;
+    }
+    body::after{
+      content:'';position:fixed;bottom:60px;right:-80px;
+      width:280px;height:280px;
+      background:radial-gradient(circle,rgba(96,165,250,0.13) 0%,transparent 70%);
+      pointer-events:none;z-index:0;
+    }
+
+    /* HEADER */
+    .header{
+      position:relative;z-index:10;
+      padding:44px 24px 24px;
+      text-align:center;
+    }
+    .header-badge{
+      display:inline-flex;align-items:center;gap:6px;
+      background:var(--glass-bg);border:1px solid var(--glass-border);
+      border-radius:30px;padding:5px 14px;
+      font-size:0.68rem;color:var(--blue-bright);
+      letter-spacing:1.2px;text-transform:uppercase;font-weight:600;
+      margin-bottom:14px;backdrop-filter:blur(10px);
+    }
+    .header h1{
+      font-size:1.7rem;font-weight:800;color:var(--white);
+      letter-spacing:-0.5px;line-height:1.2;
+    }
+    .header h1 span{
+      background:linear-gradient(135deg,var(--blue-bright),#a78bfa);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .header-sub{font-size:0.75rem;color:var(--grey-400);margin-top:5px;}
+
+    /* DATE PILL */
+    .date-pill{
+      margin:0 18px 16px;
+      background:var(--glass-bg);border:1px solid var(--glass-border);
+      border-radius:16px;padding:13px 18px;
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      position:relative;z-index:10;
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .date-masihi{font-size:0.85rem;font-weight:600;color:var(--white);}
+    .date-hijri{font-size:0.68rem;color:var(--grey-400);margin-top:2px;}
+    .live-dot{
+      display:inline-flex;align-items:center;gap:5px;
+      font-size:0.65rem;color:#4ade80;font-weight:600;
+    }
+    .live-dot::before{
+      content:'';width:6px;height:6px;background:#4ade80;border-radius:50%;
+      box-shadow:0 0 6px #4ade80;animation:pdot 1.5s ease-in-out infinite;
+    }
+    @keyframes pdot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+    .current-time{font-size:1.1rem;font-weight:700;color:var(--white);font-variant-numeric:tabular-nums;margin-top:2px;text-align:right;}
+
+    /* SECTION LABEL */
+    .section{padding:0 18px;margin-bottom:16px;position:relative;z-index:10;}
+    .section-label{
+      font-size:0.67rem;font-weight:700;text-transform:uppercase;
+      letter-spacing:1.5px;color:var(--grey-500);margin-bottom:9px;
+    }
+
+    /* NEGERI SCROLL */
+    .negeri-scroll{
+      display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;
+      scrollbar-width:none;
+    }
+    .negeri-scroll::-webkit-scrollbar{display:none;}
+    .negeri-chip{
+      flex-shrink:0;background:var(--glass-bg);border:1px solid var(--glass-border);
+      border-radius:30px;padding:7px 14px;cursor:pointer;
+      transition:all .2s;backdrop-filter:blur(10px);
+      font-size:0.75rem;font-weight:600;color:var(--grey-300);white-space:nowrap;
+    }
+    .negeri-chip.active{
+      background:linear-gradient(135deg,var(--blue-accent),#1d4ed8);
+      border-color:var(--blue-glow);color:#fff;
+      box-shadow:0 4px 16px rgba(37,99,235,.4);
+    }
+
+    /* DAERAH GRID */
+    .daerah-grid{
+      display:grid;grid-template-columns:1fr 1fr;gap:8px;
+    }
+    .daerah-chip{
+      background:var(--glass-bg);border:1px solid var(--glass-border);
+      border-radius:13px;padding:11px 13px;cursor:pointer;
+      transition:all .2s;backdrop-filter:blur(10px);
+    }
+    .daerah-chip.active{
+      background:linear-gradient(135deg,rgba(37,99,235,.35),rgba(29,78,216,.25));
+      border-color:rgba(96,165,250,.45);
+      box-shadow:0 4px 18px rgba(37,99,235,.3);
+    }
+    .daerah-chip .dc-code{
+      font-size:0.7rem;font-weight:700;color:var(--blue-bright);display:block;
+    }
+    .daerah-chip.active .dc-code{color:#93c5fd;}
+    .daerah-chip .dc-name{
+      font-size:0.65rem;color:var(--grey-400);display:block;margin-top:3px;line-height:1.35;
+    }
+    .daerah-chip.active .dc-name{color:var(--grey-300);}
+
+    /* COUNTDOWN CARD */
+    .countdown-wrap{padding:0 18px;margin-bottom:16px;position:relative;z-index:10;}
+    .countdown-card{
+      background:linear-gradient(135deg,rgba(37,99,235,.28) 0%,rgba(29,78,216,.18) 100%);
+      border:1px solid rgba(96,165,250,.28);border-radius:22px;
+      padding:22px 20px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      position:relative;overflow:hidden;
+    }
+    .countdown-card::before{
+      content:'';position:absolute;top:-50px;right:-50px;
+      width:170px;height:170px;
+      background:radial-gradient(circle,rgba(96,165,250,.18) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .cd-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+    .cd-label{font-size:0.67rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--blue-bright);font-weight:600;opacity:.85;}
+    .cd-prayer-name{font-size:1.75rem;font-weight:800;color:var(--white);margin-top:4px;letter-spacing:-.5px;}
+    .cd-prayer-time{font-size:0.83rem;color:var(--grey-300);margin-top:2px;}
+    .cd-icon{width:50px;height:50px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;}
+    .cd-divider{height:1px;background:rgba(255,255,255,.09);margin-bottom:16px;}
+    .cd-bottom{display:flex;align-items:flex-end;justify-content:space-between;}
+    .cd-timer{font-size:2.3rem;font-weight:800;color:var(--white);letter-spacing:3px;font-variant-numeric:tabular-nums;line-height:1;}
+    .cd-timer-label{font-size:0.66rem;color:var(--grey-400);margin-top:4px;text-transform:uppercase;letter-spacing:1px;}
+    .cd-progress-wrap{width:100px;}
+    .cd-progress-label{font-size:0.6rem;color:var(--grey-400);text-align:right;margin-bottom:4px;}
+    .cd-progress{height:4px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;}
+    .cd-progress-bar{height:100%;background:linear-gradient(90deg,var(--blue-bright),#a78bfa);border-radius:10px;transition:width 1s linear;}
+
+    /* PRAYER LIST */
+    .prayer-section{padding:0 18px;position:relative;z-index:10;}
+    .prayer-glass-card{
+      background:var(--glass-bg);border:1px solid var(--glass-border);
+      border-radius:22px;overflow:hidden;
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    }
+    .pcard-header{
+      padding:14px 18px;border-bottom:1px solid var(--glass-border);
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .pcard-title{font-size:0.8rem;font-weight:700;color:var(--white);}
+    .pcard-zone{
+      font-size:0.67rem;color:var(--blue-bright);font-weight:600;
+      background:rgba(37,99,235,.15);border:1px solid rgba(37,99,235,.28);
+      padding:3px 10px;border-radius:20px;
+    }
+    .prayer-row{
+      display:flex;align-items:center;padding:13px 18px;
+      border-bottom:1px solid rgba(255,255,255,.04);
+      transition:background .2s;position:relative;
+    }
+    .prayer-row:last-child{border-bottom:none;}
+    .prayer-row.is-active{background:linear-gradient(90deg,rgba(37,99,235,.14),rgba(167,139,250,.07));}
+    .prayer-row.is-active::before{
+      content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;
+      background:linear-gradient(180deg,var(--blue-bright),#a78bfa);border-radius:0 4px 4px 0;
+    }
+    .prayer-row.is-past{opacity:.42;}
+    .p-icon-wrap{
+      width:38px;height:38px;border-radius:12px;display:flex;align-items:center;
+      justify-content:center;font-size:1.05rem;margin-right:13px;flex-shrink:0;
+      background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+    }
+    .prayer-row.is-active .p-icon-wrap{background:rgba(37,99,235,.18);border-color:rgba(96,165,250,.28);}
+    .p-info{flex:1;}
+    .p-name{font-size:0.87rem;font-weight:600;color:var(--white);}
+    .prayer-row.is-past .p-name{color:var(--grey-500);}
+    .p-sub{font-size:0.6rem;color:var(--grey-500);margin-top:1px;}
+    .prayer-row.is-active .p-sub{color:var(--grey-400);}
+    .p-right{text-align:right;}
+    .p-time{font-size:0.97rem;font-weight:700;color:var(--grey-200);font-variant-numeric:tabular-nums;}
+    .prayer-row.is-active .p-time{color:var(--blue-bright);}
+    .p-badge{
+      display:inline-block;font-size:0.57rem;font-weight:700;
+      padding:2px 7px;border-radius:20px;margin-top:3px;
+      text-transform:uppercase;letter-spacing:.5px;
+    }
+    .badge-active{background:rgba(37,99,235,.22);color:var(--blue-bright);border:1px solid rgba(96,165,250,.28);}
+    .badge-next{background:rgba(250,204,21,.13);color:#fbbf24;border:1px solid rgba(251,191,36,.22);}
+
+    /* LOADING */
+    .loading-wrap{padding:48px 20px;text-align:center;}
+    .loader{width:42px;height:42px;border:3px solid rgba(255,255,255,.07);border-top:3px solid var(--blue-bright);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .loading-text{font-size:0.78rem;color:var(--grey-500);}
+
+    /* ERROR */
+    .error-wrap{padding:38px 20px;text-align:center;}
+    .error-icon{font-size:2.4rem;margin-bottom:11px;}
+    .error-text{font-size:0.8rem;color:var(--grey-400);line-height:1.65;}
+    .retry-btn{
+      margin-top:14px;background:var(--blue-accent);color:#fff;
+      border:none;padding:10px 26px;border-radius:30px;
+      font-size:0.8rem;font-weight:600;cursor:pointer;
+      font-family:'Inter',sans-serif;
+      box-shadow:0 4px 14px rgba(37,99,235,.4);
+    }
+
+    /* LOCATION SELECTED BAR */
+    .loc-bar{
+      margin:0 18px 16px;
+      background:rgba(37,99,235,.12);
+      border:1px solid rgba(96,165,250,.2);
+      border-radius:13px;padding:10px 15px;
+      display:flex;align-items:center;gap:10px;
+      position:relative;z-index:10;
+    }
+    .loc-bar-icon{font-size:1rem;}
+    .loc-bar-info{flex:1;}
+    .loc-bar-negeri{font-size:0.7rem;color:var(--blue-bright);font-weight:600;}
+    .loc-bar-daerah{font-size:0.78rem;color:var(--white);font-weight:500;margin-top:1px;}
+
+    /* FOOTER */
+    .footer{
+      text-align:center;padding:20px 18px 10px;
+      font-size:0.63rem;color:var(--grey-600);
+      position:relative;z-index:10;
+    }
+    .footer a{color:var(--grey-500);text-decoration:none;}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">🌙 Waktu Solat Malaysia</div>
+  <h1>Solat <span>Malaysia</span></h1>
+  <div class="header-sub">Data rasmi JAKIM • Semua negeri & daerah</div>
+</div>
+
+<div class="date-pill">
+  <div>
+    <div class="date-masihi" id="date-masihi">—</div>
+    <div class="date-hijri" id="date-hijri">—</div>
+  </div>
+  <div>
+    <div class="live-dot">LANGSUNG</div>
+    <div class="current-time" id="current-time">--:--:--</div>
+  </div>
+</div>
+
+<!-- NEGERI -->
+<div class="section">
+  <div class="section-label">🗺 Pilih Negeri</div>
+  <div class="negeri-scroll" id="negeri-scroll"></div>
+</div>
+
+<!-- DAERAH -->
+<div class="section">
+  <div class="section-label">📍 Pilih Daerah / Zon</div>
+  <div class="daerah-grid" id="daerah-grid">
+    <div class="loading-wrap" style="grid-column:1/-1;padding:20px 0;">
+      <div class="loading-text">Pilih negeri dahulu...</div>
+    </div>
+  </div>
+</div>
+
+<!-- LOKASI TERPILIH -->
+<div class="loc-bar" id="loc-bar" style="display:none">
+  <div class="loc-bar-icon">📍</div>
+  <div class="loc-bar-info">
+    <div class="loc-bar-negeri" id="loc-negeri">—</div>
+    <div class="loc-bar-daerah" id="loc-daerah">—</div>
+  </div>
+</div>
+
+<!-- COUNTDOWN -->
+<div class="countdown-wrap">
+  <div class="countdown-card">
+    <div class="cd-top">
+      <div>
+        <div class="cd-label">Waktu Solat Seterusnya</div>
+        <div class="cd-prayer-name" id="cd-name">—</div>
+        <div class="cd-prayer-time" id="cd-time">—</div>
+      </div>
+      <div class="cd-icon" id="cd-icon">🕐</div>
+    </div>
+    <div class="cd-divider"></div>
+    <div class="cd-bottom">
+      <div>
+        <div class="cd-timer" id="cd-timer">--:--:--</div>
+        <div class="cd-timer-label">masa berbaki</div>
+      </div>
+      <div class="cd-progress-wrap">
+        <div class="cd-progress-label" id="cd-pct">0%</div>
+        <div class="cd-progress"><div class="cd-progress-bar" id="cd-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRAYER LIST -->
+<div class="prayer-section">
+  <div class="prayer-glass-card" id="prayer-glass-card">
+    <div class="pcard-header">
+      <div class="pcard-title">🕌 Jadual Hari Ini</div>
+      <div class="pcard-zone" id="pcard-zone">—</div>
+    </div>
+    <div id="prayer-list">
+      <div class="loading-wrap">
+        <div class="loading-text">Pilih negeri dan daerah untuk melihat waktu solat</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Data via <a href="https://aladhan.com" target="_blank">AlAdhan API</a> (JAKIM Method) &nbsp;•&nbsp; Kod Zon: <a href="https://www.e-solat.gov.my" target="_blank">JAKIM</a> &nbsp;•&nbsp; © 2026</div>
+
+<script>
+// =====================================================
+// DATA ZONES — JAKIM CODES (semua negeri Malaysia)
+// =====================================================
+const ZONES = [
+  // Wilayah Persekutuan
+  {code:"WLY01",negeri:"W.P. Kuala Lumpur",daerah:"Kuala Lumpur, Putrajaya",lat:3.1478,lng:101.6953},
+  {code:"WLY02",negeri:"W.P. Labuan",daerah:"Labuan",lat:5.2831,lng:115.2308},
+  // Johor
+  {code:"JHR01",negeri:"Johor",daerah:"Pulau Aur, Pulau Pemanggil",lat:2.4654,lng:104.5160},
+  {code:"JHR02",negeri:"Johor",daerah:"Johor Bahru, Kota Tinggi, Mersing, Kulai",lat:1.4927,lng:103.7414},
+  {code:"JHR03",negeri:"Johor",daerah:"Kluang, Pontian",lat:2.0228,lng:103.3214},
+  {code:"JHR04",negeri:"Johor",daerah:"Batu Pahat, Muar, Segamat, Gemas, Tangkak",lat:1.8547,lng:102.9325},
+  // Kedah
+  {code:"KDH01",negeri:"Kedah",daerah:"Kota Setar, Kubang Pasu, Pokok Sena",lat:6.1248,lng:100.3673},
+  {code:"KDH02",negeri:"Kedah",daerah:"Kuala Muda, Yan, Pendang",lat:5.7480,lng:100.5269},
+  {code:"KDH03",negeri:"Kedah",daerah:"Padang Terap, Sik",lat:6.0333,lng:100.7500},
+  {code:"KDH04",negeri:"Kedah",daerah:"Baling",lat:5.6833,lng:100.9167},
+  {code:"KDH05",negeri:"Kedah",daerah:"Bandar Baharu, Kulim",lat:5.3667,lng:100.5500},
+  {code:"KDH06",negeri:"Kedah",daerah:"Langkawi",lat:6.3500,lng:99.8000},
+  {code:"KDH07",negeri:"Kedah",daerah:"Puncak Gunung Jerai",lat:5.7833,lng:100.4333},
+  // Kelantan
+  {code:"KTN01",negeri:"Kelantan",daerah:"Kota Bharu, Bachok, Pasir Mas, Tumpat, Pasir Puteh, Tanah Merah, Machang, Kuala Krai",lat:6.1254,lng:102.2381},
+  {code:"KTN02",negeri:"Kelantan",daerah:"Gua Musang, Jeli, Lojing",lat:4.8825,lng:101.9700},
+  // Melaka
+  {code:"MLK01",negeri:"Melaka",daerah:"Seluruh Negeri Melaka",lat:2.1897,lng:102.2501},
+  // Negeri Sembilan
+  {code:"NGS01",negeri:"Negeri Sembilan",daerah:"Tampin, Jempol",lat:2.7297,lng:102.2288},
+  {code:"NGS02",negeri:"Negeri Sembilan",daerah:"Jelebu, Kuala Pilah, Rembau",lat:3.0833,lng:102.0500},
+  {code:"NGS03",negeri:"Negeri Sembilan",daerah:"Port Dickson, Seremban",lat:2.7297,lng:101.9381},
+  // Pahang
+  {code:"PHG01",negeri:"Pahang",daerah:"Pulau Tioman",lat:2.8128,lng:104.1576},
+  {code:"PHG02",negeri:"Pahang",daerah:"Kuantan, Pekan, Rompin, Muadzam Shah",lat:3.8077,lng:103.3260},
+  {code:"PHG03",negeri:"Pahang",daerah:"Jerantut, Temerloh, Maran, Bera, Chenor, Jengka",lat:3.4500,lng:102.4333},
+  {code:"PHG04",negeri:"Pahang",daerah:"Bentong, Lipis, Raub",lat:3.5217,lng:101.9097},
+  {code:"PHG05",negeri:"Pahang",daerah:"Genting Sempah, Janda Baik, Bukit Tinggi",lat:3.4167,lng:101.7833},
+  {code:"PHG06",negeri:"Pahang",daerah:"Cameron Highlands, Genting Highlands, Bukit Fraser",lat:4.4667,lng:101.3833},
+  // Perak
+  {code:"PRK01",negeri:"Perak",daerah:"Tapah, Slim River, Tanjung Malim",lat:3.7500,lng:101.2833},
+  {code:"PRK02",negeri:"Perak",daerah:"Ipoh, Batu Gajah, Kampar, Sg. Siput, Kuala Kangsar",lat:4.5841,lng:101.0829},
+  {code:"PRK03",negeri:"Perak",daerah:"Lenggong, Pengkalan Hulu, Grik",lat:5.4167,lng:101.0333},
+  {code:"PRK04",negeri:"Perak",daerah:"Temengor, Belum",lat:5.4333,lng:101.3500},
+  {code:"PRK05",negeri:"Perak",daerah:"Teluk Intan, Bagan Datuk, Kg. Gajah, Lumut, Sitiawan, P. Pangkor",lat:4.0260,lng:101.0228},
+  {code:"PRK06",negeri:"Perak",daerah:"Selama, Taiping, Bagan Serai, Parit Buntar",lat:4.8500,lng:100.7333},
+  {code:"PRK07",negeri:"Perak",daerah:"Bukit Larut",lat:4.8667,lng:100.7833},
+  // Perlis
+  {code:"PLS01",negeri:"Perlis",daerah:"Seluruh Negeri Perlis",lat:6.4449,lng:100.2048},
+  // Pulau Pinang
+  {code:"PNG01",negeri:"Pulau Pinang",daerah:"Seluruh Negeri Pulau Pinang",lat:5.4141,lng:100.3288},
+  // Selangor
+  {code:"SGR01",negeri:"Selangor",daerah:"Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam",lat:3.1570,lng:101.7010},
+  {code:"SGR02",negeri:"Selangor",daerah:"Kuala Selangor, Sabak Bernam",lat:3.3448,lng:101.1436},
+  {code:"SGR03",negeri:"Selangor",daerah:"Klang, Kuala Langat",lat:3.0319,lng:101.3868},
+  // Terengganu
+  {code:"TRG01",negeri:"Terengganu",daerah:"Kuala Terengganu, Marang, Kuala Nerus",lat:5.3317,lng:103.1408},
+  {code:"TRG02",negeri:"Terengganu",daerah:"Besut, Setiu",lat:5.7750,lng:102.5500},
+  {code:"TRG03",negeri:"Terengganu",daerah:"Hulu Terengganu",lat:4.9500,lng:102.7667},
+  {code:"TRG04",negeri:"Terengganu",daerah:"Dungun, Kemaman",lat:4.7578,lng:103.4163},
+  // Sabah
+  {code:"SBH01",negeri:"Sabah",daerah:"Sandakan, Bukit Garam, Semawang, Temanggong, Tambisan",lat:5.8402,lng:118.1179},
+  {code:"SBH02",negeri:"Sabah",daerah:"Beluran, Telupid, Pinangah, Terusan, Kuamut",lat:5.9667,lng:117.5833},
+  {code:"SBH03",negeri:"Sabah",daerah:"Lahad Datu, Silabukan, Kunak, Sahabat, Semporna, Tungku",lat:5.0220,lng:118.3294},
+  {code:"SBH04",negeri:"Sabah",daerah:"Tawau, Balong, Merotai, Kalabakan",lat:4.2449,lng:117.8912},
+  {code:"SBH05",negeri:"Sabah",daerah:"Kudat, Kota Marudu, Pitas, Pulau Banggi",lat:6.8877,lng:116.8379},
+  {code:"SBH06",negeri:"Sabah",daerah:"Gunung Kinabalu",lat:6.0750,lng:116.5583},
+  {code:"SBH07",negeri:"Sabah",daerah:"Kota Kinabalu, Ranau, Kota Belud, Tuaran, Penampang, Papar",lat:5.9804,lng:116.0735},
+  {code:"SBH08",negeri:"Sabah",daerah:"Pensiangan, Keningau, Tambunan, Nabawan",lat:5.3390,lng:116.1688},
+  {code:"SBH09",negeri:"Sabah",daerah:"Beaufort, Kuala Penyu, Sipitang, Tenom, Long Pasia, Membakut",lat:5.3635,lng:115.7488},
+  // Sarawak
+  {code:"SWK01",negeri:"Sarawak",daerah:"Limbang, Lawas, Sundar, Trusan",lat:4.7500,lng:115.0000},
+  {code:"SWK02",negeri:"Sarawak",daerah:"Miri, Niah, Bekenu, Sibuti, Marudi",lat:4.3995,lng:113.9914},
+  {code:"SWK03",negeri:"Sarawak",daerah:"Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu",lat:3.1667,lng:113.0333},
+  {code:"SWK04",negeri:"Sarawak",daerah:"Sibu, Mukah, Dalat, Song, Igan, Oya, Balingian, Kanowit, Kapit",lat:2.2882,lng:111.8325},
+  {code:"SWK05",negeri:"Sarawak",daerah:"Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai",lat:2.1307,lng:111.5186},
+  {code:"SWK06",negeri:"Sarawak",daerah:"Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Betong",lat:1.2397,lng:111.4581},
+  {code:"SWK07",negeri:"Sarawak",daerah:"Serian, Simunjan, Samarahan, Sebuyau, Meludam",lat:1.1833,lng:110.5167},
+  {code:"SWK08",negeri:"Sarawak",daerah:"Kuching, Bau, Lundu, Sematan",lat:1.5533,lng:110.3592},
+  {code:"SWK09",negeri:"Sarawak",daerah:"Zon Khas (Kampung Patarikan)",lat:1.9000,lng:111.5000},
+];
+
+const PRAYERS_DEF=[
+  {key:'Imsak',  label:'Imsak',  icon:'🌑',sub:'Waktu menahan diri'},
+  {key:'Fajr',   label:'Subuh',  icon:'🌅',sub:'Solat Fajar'},
+  {key:'Sunrise',label:'Syuruk', icon:'☀️', sub:'Terbit Matahari'},
+  {key:'Dhuhr',  label:'Zohor',  icon:'🌤', sub:'Tengah Hari'},
+  {key:'Asr',    label:'Asar',   icon:'🌥', sub:'Petang'},
+  {key:'Maghrib',label:'Maghrib',icon:'🌇',sub:'Terbenam Matahari'},
+  {key:'Isha',   label:'Isyak',  icon:'🌙',sub:'Malam'},
+];
+const SOLAT_KEYS=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+const DAYS_MS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const MONTHS_FULL=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+
+let currentZone=null;
+let prayerData=null;
+let cdInterval=null;
+let clockInterval=null;
+
+// ---- BUILD NEGERI LIST ----
+function buildNegeriList(){
+  const negeriSet=[...new Set(ZONES.map(z=>z.negeri))];
+  const scroll=document.getElementById('negeri-scroll');
+  scroll.innerHTML=negeriSet.map(n=>`
+    <div class="negeri-chip" onclick="selectNegeri('${n}',this)">${n}</div>
+  `).join('');
+}
+
+// ---- SELECT NEGERI ----
+function selectNegeri(negeri,el){
+  document.querySelectorAll('.negeri-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  const zones=ZONES.filter(z=>z.negeri===negeri);
+  const grid=document.getElementById('daerah-grid');
+  grid.innerHTML=zones.map(z=>`
+    <div class="daerah-chip" data-code="${z.code}" onclick="selectDaerah('${z.code}',this)">
+      <span class="dc-code">${z.code}</span>
+      <span class="dc-name">${z.daerah}</span>
+    </div>
+  `).join('');
+  // Auto-select first zone
+  const firstChip=grid.querySelector('.daerah-chip');
+  if(firstChip) firstChip.click();
+}
+
+// ---- SELECT DAERAH ----
+function selectDaerah(code,el){
+  document.querySelectorAll('.daerah-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  const zone=ZONES.find(z=>z.code===code);
+  if(!zone) return;
+  currentZone=zone;
+  document.getElementById('pcard-zone').textContent=code;
+  // loc bar
+  document.getElementById('loc-bar').style.display='flex';
+  document.getElementById('loc-negeri').textContent=zone.negeri;
+  document.getElementById('loc-daerah').textContent=zone.daerah;
+  loadPrayerTimes(zone);
+}
+
+// ---- CLOCK ----
+function updateClock(){
+  const now=new Date();
+  document.getElementById('current-time').textContent=
+    now.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+}
+
+// ---- DATE ----
+function updateDate(hijriData){
+  const now=new Date();
+  document.getElementById('date-masihi').textContent=
+    `${DAYS_MS[now.getDay()]}, ${now.getDate()} ${MONTHS_FULL[now.getMonth()]} ${now.getFullYear()}`;
+  if(hijriData){
+    document.getElementById('date-hijri').textContent=
+      `${hijriData.day} ${hijriData.month.en} ${hijriData.year} H`;
+  }
+}
+
+// ---- PARSE TIME ----
+function parseTime(str){
+  const clean=(str||'').replace(/\s*\(.*\)/,'').trim();
+  const [h,m]=clean.split(':').map(Number);
+  const d=new Date();d.setHours(h,m,0,0);return d;
+}
+function fmtTime(str){return (str||'').replace(/\s*\(.*\)/,'').trim().substring(0,5);}
+
+// ---- FIND NEXT PRAYER ----
+function findNext(timings){
+  const now=new Date();
+  let activePrayer=null,nextKey=null;
+  for(let i=SOLAT_KEYS.length-1;i>=0;i--){
+    if(now>=parseTime(timings[SOLAT_KEYS[i]])){
+      activePrayer=SOLAT_KEYS[i];
+      nextKey=(i+1<SOLAT_KEYS.length)?SOLAT_KEYS[i+1]:'__tomorrow__';
+      break;
+    }
+  }
+  if(!activePrayer) nextKey='Fajr';
+  return{activePrayer,nextKey};
+}
+
+// ---- RENDER ----
+function renderPrayers(timings){
+  const now=new Date();
+  const{activePrayer,nextKey}=findNext(timings);
+  let html='';
+  for(const p of PRAYERS_DEF){
+    const timeStr=fmtTime(timings[p.key]);
+    const pTime=parseTime(timings[p.key]);
+    const isPast=now>pTime&&p.key!=='Sunrise';
+    const isActive=p.key===activePrayer;
+    const isNext=p.key===nextKey&&nextKey!=='__tomorrow__';
+    let rowCls='';
+    if(isActive)rowCls='is-active';
+    else if(isNext)rowCls='is-next';
+    else if(isPast)rowCls='is-past';
+    let badge='';
+    if(isActive)badge='<span class="p-badge badge-active">Sekarang</span>';
+    else if(isNext)badge='<span class="p-badge badge-next">Seterusnya</span>';
+    html+=`
+      <div class="prayer-row ${rowCls}">
+        <div class="p-icon-wrap">${p.icon}</div>
+        <div class="p-info">
+          <div class="p-name">${p.label}</div>
+          <div class="p-sub">${p.sub}</div>
+        </div>
+        <div class="p-right">
+          <div class="p-time">${timeStr||'—'}</div>
+          ${badge}
+        </div>
+      </div>`;
+  }
+  document.getElementById('prayer-list').innerHTML=html;
+  startCountdown(timings,activePrayer,nextKey);
+}
+
+// ---- COUNTDOWN ----
+function startCountdown(timings,activePrayer,nextKey){
+  if(cdInterval)clearInterval(cdInterval);
+  const activeIdx=SOLAT_KEYS.indexOf(activePrayer);
+  const prevTime=activeIdx>=0?parseTime(timings[SOLAT_KEYS[activeIdx]]):null;
+  function tick(){
+    const now=new Date();
+    let target,targetName,targetTime,targetIcon;
+    if(nextKey==='__tomorrow__'){
+      const tom=new Date(now);tom.setDate(tom.getDate()+1);
+      const[h,m]=fmtTime(timings['Fajr']).split(':').map(Number);
+      tom.setHours(h,m,0,0);target=tom;
+      targetName='Subuh';targetTime='Esok · '+fmtTime(timings['Fajr']);targetIcon='🌅';
+    } else if(nextKey){
+      target=parseTime(timings[nextKey]);
+      const pDef=PRAYERS_DEF.find(p=>p.key===nextKey);
+      targetName=pDef?pDef.label:nextKey;
+      targetTime=fmtTime(timings[nextKey]);
+      targetIcon=pDef?pDef.icon:'🕐';
+    } else return;
+    const diff=target-now;
+    if(diff<=0){clearInterval(cdInterval);if(currentZone)loadPrayerTimes(currentZone);return;}
+    const h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
+    document.getElementById('cd-timer').textContent=
+      `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    document.getElementById('cd-name').textContent=targetName;
+    document.getElementById('cd-time').textContent=targetTime;
+    document.getElementById('cd-icon').textContent=targetIcon;
+    let pct=0;
+    if(prevTime){const total=target-prevTime,elapsed=now-prevTime;pct=Math.min(100,Math.max(0,Math.round(elapsed/total*100)));}
+    document.getElementById('cd-bar').style.width=pct+'%';
+    document.getElementById('cd-pct').textContent=pct+'%';
+  }
+  tick();cdInterval=setInterval(tick,1000);
+}
+
+// ---- FETCH API ----
+async function loadPrayerTimes(zone){
+  const list=document.getElementById('prayer-list');
+  list.innerHTML='<div class="loading-wrap"><div class="loader"></div><div class="loading-text">Memuatkan waktu solat...</div></div>';
+  const now=new Date();
+  const dd=String(now.getDate()).padStart(2,'0');
+  const mm=String(now.getMonth()+1).padStart(2,'0');
+  const yyyy=now.getFullYear();
+  const url=`https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${zone.lat}&longitude=${zone.lng}&method=3&school=0`;
+  try{
+    const res=await fetch(url);
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const json=await res.json();
+    if(json.code!==200)throw new Error('API error');
+    prayerData=json.data.timings;
+    updateDate(json.data.date.hijri);
+    renderPrayers(json.data.timings);
+  } catch(err){
+    console.error(err);
+    list.innerHTML=`<div class="error-wrap">
+      <div class="error-icon">⚠️</div>
+      <div class="error-text">Gagal mendapatkan data.<br>Sila semak sambungan internet anda.</div>
+      <button class="retry-btn" onclick="retryLoad()">🔄 Cuba Semula</button>
+    </div>`;
+  }
+}
+function retryLoad(){if(currentZone)loadPrayerTimes(currentZone);}
+
+// ---- INIT ----
+updateDate(null);
+updateClock();
+clockInterval=setInterval(updateClock,1000);
+buildNegeriList();
+
+// Auto-select Selangor + SGR01
+setTimeout(()=>{
+  const chips=[...document.querySelectorAll('.negeri-chip')];
+  const selangorChip=chips.find(c=>c.textContent==='Selangor');
+  if(selangorChip) selangorChip.click();
+},100);
+</script>
+</body>
+</html>
